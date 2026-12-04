@@ -1,8 +1,7 @@
 """Registration, login and logout."""
 from typing import Dict, List, Optional
 
-from eshop.exceptions import (AuthenticationError, DuplicateUserError,
-                              PermissionDeniedError)
+from eshop.exceptions import AuthenticationError, DuplicateUserError, PermissionDeniedError
 from eshop.models.user import Customer, User
 from eshop.models.utils import generate_id
 from eshop.storage import Repository

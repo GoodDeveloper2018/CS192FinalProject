@@ -1,7 +1,6 @@
 """Product management and search."""
 from bisect import bisect_left, bisect_right, insort
-from collections import defaultdict
-from typing import Any, DefaultDict, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from eshop.models.factory import ProductFactory
 from eshop.models.product import Product
@@ -22,8 +21,8 @@ class CatalogService:
 
     def rebuild_indexes(self) -> None:
         """Build every index from scratch."""
-        self._by_category: DefaultDict[str, Set[str]] = defaultdict(set)
-        self._by_type: DefaultDict[str, Set[str]] = defaultdict(set)
+        self._by_category: Dict[str, Set[str]] = {}
+        self._by_type: Dict[str, Set[str]] = {}
         self._by_price: List[Tuple[float, str]] = []
 
         for product in self._inventory.all_products():
@@ -33,20 +32,24 @@ class CatalogService:
         """Create a new product."""
         require_admin(admin)
 
-        product = ProductFactory.create({"product_id": generate_id("P"), **data})
+        record = {"product_id": generate_id("P")}
+        record.update(data)
+
+        product = ProductFactory.create(record)
         self._inventory.add_product(product)
         self._index(product)
 
         return product
 
-    def update_product(self, admin: User, product_id: str,
-                       changes: Dict[str, Any]) -> Product:
+    def update_product(self, admin: User, product_id: str, changes: Dict[str, Any]) -> Product:
         """Edit some fields of a product."""
         require_admin(admin)
         product = self._inventory.get_product(product_id)
 
         # Building a copy first validates all changes before any are applied.
-        updated = ProductFactory.create({**product.to_dict(), **changes})
+        record = product.to_dict()
+        record.update(changes)
+        updated = ProductFactory.create(record)
 
         self._unindex(product)
         for field in changes:
@@ -84,8 +87,15 @@ class CatalogService:
             allowed = self._by_type.get(product_type.lower(), set())
             matches = [pid for pid in matches if pid in allowed]
 
-        products = map(self._inventory.get_product, matches)
-        return [p for p in products if name.lower() in p.name.lower()]
+        results = []
+
+        for product_id in matches:
+            product = self._inventory.get_product(product_id)
+
+            if name.lower() in product.name.lower():
+                results.append(product)
+
+        return results
 
     def categories(self) -> List[str]:
         """Categories that currently contain products."""
@@ -105,8 +115,8 @@ class CatalogService:
 
     def _index(self, product: Product) -> None:
         """Add a product to the indexes."""
-        self._by_category[product.category].add(product.product_id)
-        self._by_type[product.TYPE].add(product.product_id)
+        self._by_category.setdefault(product.category, set()).add(product.product_id)
+        self._by_type.setdefault(product.TYPE, set()).add(product.product_id)
         insort(self._by_price, (product.price, product.product_id))
 
     def _unindex(self, product: Product) -> None:

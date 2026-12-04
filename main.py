@@ -1,10 +1,8 @@
 """Command line interface for the shop."""
-import shutil
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from eshop.app import (PROJECT_DIR, SAMPLE_DIR, EShopApp, product_repository,
-                       user_repository)
+from eshop.app import PROJECT_DIR, EShopApp, copy_sample_data, product_repository, user_repository
 from eshop.exceptions import EShopError, ValidationError
 from eshop.models.factory import ProductFactory
 from eshop.models.payment import CreditCardPayment, Payment, PayPalPayment
@@ -97,7 +95,7 @@ class CLI:
         user = self._app.auth.current_user
 
         if user is None:
-            return [("Register", self.register), ("Log in", self.login), *browsing]
+            return [("Register", self.register), ("Log in", self.login)] + browsing
 
         if user.can_manage_store():
             actions: Menu = [
@@ -124,7 +122,7 @@ class CLI:
                 ("My orders", self.my_orders),
             ]
 
-        return [*browsing, *actions, ("Log out", self.logout)]
+        return browsing + actions + [("Log out", self.logout)]
 
     def register(self) -> None:
         """Create a customer account."""
@@ -175,14 +173,12 @@ class CLI:
             return
 
         for item in cart:
-            print(f"[{item.product.product_id}] {item.quantity} x "
-                  f"{item.product.name} = ${item.subtotal:.2f}")
+            print(f"[{item.product.product_id}] {item.quantity} x {item.product.name} = ${item.subtotal:.2f}")
         print(f"Total: ${cart.total():.2f}")
 
     def update_cart(self) -> None:
         """Change a quantity."""
-        self._app.auth.current_user.cart.update(
-            ask("Product ID"), ask_int("New quantity"))
+        self._app.auth.current_user.cart.update(ask("Product ID"), ask_int("New quantity"))
         print("Cart updated.")
 
     def remove_from_cart(self) -> None:
@@ -202,8 +198,7 @@ class CLI:
         if not self._app.auth.current_user.cart:
             return
 
-        order = self._app.orders.checkout(
-            self._app.auth.current_user, self._ask_payment())
+        order = self._app.orders.checkout(self._app.auth.current_user, self._ask_payment())
         self._app.save()
         print(order)
 
@@ -223,7 +218,7 @@ class CLI:
             self._app.auth.current_user, ask("Order ID"),
             ask("New status (pending/paid/shipped/delivered)"))
         self._app.save()
-        print(f"Order {order.order_id} is now {order.status.value}.")
+        print(f"Order {order.order_id} is now {order.status}.")
 
     def add_product(self) -> None:
         """Create a product, asking for its type-specific fields."""
@@ -247,36 +242,33 @@ class CLI:
     def update_product(self) -> None:
         """Edit a product; blank answers keep the current value."""
         product = self._app.inventory.get_product(ask("Product ID"))
-        fields = {"name": str, "price": float, "description": str,
-                  "category": str, **product.EXTRA_FIELDS}
+        fields = {"name": str, "price": float, "description": str, "category": str}
+        fields.update(product.EXTRA_FIELDS)
         changes: Dict[str, Any] = {}
 
         for field, kind in fields.items():
             text = ask(f"{field} [{getattr(product, field)}]")
             if text:
                 changes[field] = convert(text, kind)
-        self._app.catalog.update_product(
-            self._app.auth.current_user, product.product_id, changes)
+        self._app.catalog.update_product(self._app.auth.current_user, product.product_id, changes)
         self._app.save()
         print("Updated.")
 
     def remove_product(self) -> None:
         """Delete a product."""
-        self._app.catalog.remove_product(self._app.auth.current_user,
-                                         ask("Product ID"))
+        self._app.catalog.remove_product(self._app.auth.current_user, ask("Product ID"))
         self._app.save()
         print("Removed.")
 
     def restock(self) -> None:
         """Add units to a product."""
-        self._app.inventory.restock(self._app.auth.current_user,
-                                    ask("Product ID"), ask_int("Units to add"))
+        self._app.inventory.restock(self._app.auth.current_user, ask("Product ID"), ask_int("Units to add"))
         self._app.save()
         print("Restocked.")
 
     def set_stock(self) -> None:
         """Overwrite a stock level."""
-        self._app.inventory.set_stock(self._app.auth.current_user,ask("Product ID"), ask_int("New stock level"))
+        self._app.inventory.set_stock(self._app.auth.current_user, ask("Product ID"), ask_int("New stock level"))
         self._app.save()
         print("Stock updated.")
 
@@ -289,19 +281,18 @@ class CLI:
     def export_users(self) -> None:
         """Export users to a file."""
         path = ask_path("users.json")
-        self._app.auth.export_users(self._app.auth.current_user,user_repository(path))
+        self._app.auth.export_users(self._app.auth.current_user, user_repository(path))
         print(f"Exported to {path}")
 
     def import_catalog(self) -> None:
         """Replace the catalog from a file."""
-        self._app.catalog.import_catalog(
-            self._app.auth.current_user, product_repository(ask_path("catalog.json")))
+        self._app.catalog.import_catalog(self._app.auth.current_user, product_repository(ask_path("catalog.json")))
         self._app.save()
         print("Catalog imported.")
 
     def import_users(self) -> None:
         """Replace all users from a file."""
-        self._app.auth.import_users(self._app.auth.current_user,user_repository(ask_path("users.json")))
+        self._app.auth.import_users(self._app.auth.current_user, user_repository(ask_path("users.json")))
         self._app.save()
         print("Users imported. Please log in again.")
 
@@ -310,8 +301,7 @@ class CLI:
         choice = ask("Pay with 1) credit card or 2) PayPal")
 
         if choice == "1":
-            return CreditCardPayment(ask("Card number (16 digits)"),
-                                     ask("Expiry (MM/YY)"), ask("CVV"))
+            return CreditCardPayment(ask("Card number (16 digits)"), ask("Expiry (MM/YY)"), ask("CVV"))
 
         if choice == "2":
             return PayPalPayment(ask("PayPal email"), ask("PayPal password"))
@@ -322,7 +312,7 @@ class CLI:
 def main() -> None:
     """Load the data and start the menus."""
     if not DATA_DIR.exists():
-        shutil.copytree(SAMPLE_DIR, DATA_DIR)
+        copy_sample_data(DATA_DIR)
 
     app = EShopApp(DATA_DIR)
     app.load()

@@ -1,19 +1,18 @@
 """Payment methods (Strategy pattern). No real money moves."""
-import re
-import uuid
 from abc import ABC, abstractmethod
-from typing import NamedTuple
 
 from eshop.exceptions import PaymentError
-from eshop.models.utils import EMAIL_PATTERN
+from eshop.models.utils import generate_id, is_email
 
 
-class PaymentResult(NamedTuple):
+class PaymentResult:
     """Outcome of a payment attempt."""
 
-    success: bool
-    message: str
-    transaction_id: str = ""
+    def __init__(self, success: bool, message: str, transaction_id: str = "") -> None:
+        """Store the outcome."""
+        self.success = success
+        self.message = message
+        self.transaction_id = transaction_id
 
 
 class Payment(ABC):
@@ -28,8 +27,7 @@ class Payment(ABC):
         if self.is_declined():
             return PaymentResult(False, f"The {self.METHOD_NAME} payment was declined.")
 
-        return PaymentResult(True, f"Charged ${amount:.2f}.",
-                             f"TX-{uuid.uuid4().hex[:10]}")
+        return PaymentResult(True, f"Charged ${amount:.2f}.", generate_id("TX"))
 
     @abstractmethod
     def validate(self) -> None:
@@ -53,15 +51,17 @@ class CreditCardPayment(Payment):
 
     def validate(self) -> None:
         """Check the format of each field."""
-        checks = (
-            (r"\d{16}", self._card_number, "Card number must be 16 digits."),
-            (r"(0[1-9]|1[0-2])/\d{2}", self._expiry, "Expiry must be MM/YY."),
-            (r"\d{3}", self._cvv, "CVV must be 3 digits."),
-        )
+        if len(self._card_number) != 16 or not self._card_number.isdecimal():
+            raise PaymentError("Card number must be 16 digits.")
 
-        for pattern, value, message in checks:
-            if not re.fullmatch(pattern, value):
-                raise PaymentError(message)
+        month, slash, year = self._expiry.partition("/")
+        valid_months = [f"{number:02d}" for number in range(1, 13)]
+
+        if month not in valid_months or slash != "/" or len(year) != 2 or not year.isdecimal():
+            raise PaymentError("Expiry must be MM/YY.")
+
+        if len(self._cvv) != 3 or not self._cvv.isdecimal():
+            raise PaymentError("CVV must be 3 digits.")
 
     def is_declined(self) -> bool:
         """Test cards ending in 0000 fail."""
@@ -80,7 +80,7 @@ class PayPalPayment(Payment):
 
     def validate(self) -> None:
         """Check the login details."""
-        if not EMAIL_PATTERN.fullmatch(self._email):
+        if not is_email(self._email):
             raise PaymentError("PayPal email is not valid.")
 
         if len(self._password) < 6:

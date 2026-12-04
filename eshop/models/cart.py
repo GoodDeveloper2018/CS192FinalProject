@@ -64,7 +64,8 @@ class Cart:
 
     def __iter__(self) -> Iterator[CartItem]:
         """Loop over the lines."""
-        yield from self._items.values()
+        for item in self._items.values():
+            yield item
 
     def __len__(self) -> int:
         """Number of lines."""

@@ -25,6 +25,15 @@ def product_repository(path: Path) -> JsonRepository[Product]:
     return JsonRepository(path, ProductFactory.create, ("product_id",))
 
 
+def copy_sample_data(target: Path) -> None:
+    """Write a copy of each sample file into the target folder."""
+    target.mkdir(parents=True, exist_ok=True)
+
+    for source in SAMPLE_DIR.glob("*.json"):
+        text = source.read_text(encoding="utf-8")
+        (target / source.name).write_text(text, encoding="utf-8")
+
+
 class EShopApp:
     """Top-level object that owns the services."""
 
@@ -37,8 +46,7 @@ class EShopApp:
 
         self._users_repo = user_repository(data_dir / "users.json")
         self._products_repo = product_repository(data_dir / "products.json")
-        self._orders_repo = JsonRepository(
-            data_dir / "orders.json", Order.from_dict, ("order_id",))
+        self._orders_repo = JsonRepository(data_dir / "orders.json", Order.from_dict, ("order_id",))
 
     def load(self) -> None:
         """Read all data files."""

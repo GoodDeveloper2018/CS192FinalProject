@@ -6,7 +6,7 @@ from typing import Any, Dict, Tuple
 
 from eshop.exceptions import AuthenticationError, ValidationError
 from eshop.models.cart import Cart
-from eshop.models.utils import EMAIL_PATTERN, Serializable, require_text
+from eshop.models.utils import Serializable, is_email, require_text
 
 MIN_PASSWORD_LENGTH = 6
 HASH_ITERATIONS = 100_000
@@ -14,8 +14,7 @@ HASH_ITERATIONS = 100_000
 
 def hash_password(password: str, salt: str) -> str:
     """Salted PBKDF2 hash, so plain passwords are never kept."""
-    digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode(), salt.encode(), HASH_ITERATIONS)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), HASH_ITERATIONS)
 
     return digest.hex()
 
@@ -25,8 +24,7 @@ class User(Serializable):
 
     ROLE = ""
 
-    def __init__(self, user_id: str, username: str, email: str,
-                 salt: str, password_hash: str) -> None:
+    def __init__(self, user_id: str, username: str, email: str, salt: str, password_hash: str) -> None:
         """Create a user from stored credentials."""
         self._user_id = user_id
         self._username = require_text(username, "Username").lower()
@@ -40,8 +38,7 @@ class User(Serializable):
     def create_credentials(password: str) -> Tuple[str, str]:
         """Return a new salt and hash for a password."""
         if len(password) < MIN_PASSWORD_LENGTH:
-            raise ValidationError(
-                f"Password needs at least {MIN_PASSWORD_LENGTH} characters.")
+            raise ValidationError(f"Password needs at least {MIN_PASSWORD_LENGTH} characters.")
 
         salt = secrets.token_hex(16)
         return salt, hash_password(password, salt)
@@ -64,7 +61,7 @@ class User(Serializable):
     @email.setter
     def email(self, value: str) -> None:
         """Change the address."""
-        if not EMAIL_PATTERN.fullmatch(value):
+        if not is_email(value):
             raise ValidationError("Email address is not valid.")
 
         self._email = value
@@ -110,9 +107,9 @@ class Customer(User):
 
     ROLE = "customer"
 
-    def __init__(self, *args: str, **kwargs: str) -> None:
+    def __init__(self, user_id: str, username: str, email: str, salt: str, password_hash: str) -> None:
         """Create the account along with an empty cart."""
-        super().__init__(*args, **kwargs)
+        super().__init__(user_id, username, email, salt, password_hash)
         self.cart = Cart()
 
     def can_manage_store(self) -> bool:

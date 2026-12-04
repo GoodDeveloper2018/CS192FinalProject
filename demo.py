@@ -1,8 +1,7 @@
 """Walkthrough of the main shop features."""
-import shutil
 from typing import Callable
 
-from eshop.app import (PROJECT_DIR, SAMPLE_DIR, EShopApp, product_repository,user_repository)
+from eshop.app import (PROJECT_DIR, EShopApp, copy_sample_data, product_repository, user_repository)
 from eshop.exceptions import EShopError
 from eshop.models.payment import CreditCardPayment, PayPalPayment
 
@@ -26,8 +25,7 @@ def expect_error(label: str, action: Callable[[], object]) -> None:
 def main() -> None:
     """Run the example workflow, error cases, then save and reload."""
     # Work on a fresh copy so the sample files are never modified.
-    shutil.rmtree(DATA_DIR, ignore_errors=True)
-    shutil.copytree(SAMPLE_DIR, DATA_DIR)
+    copy_sample_data(DATA_DIR)
 
     app = EShopApp(DATA_DIR)
     app.load()
@@ -72,26 +70,22 @@ def main() -> None:
 
     heading("Checkout by PayPal")
     customer.cart.add(scarf, 1)
-    print(app.orders.checkout(
-        customer, PayPalPayment("jordan@example.com", "paypalpass")))
+    print(app.orders.checkout(customer, PayPalPayment("jordan@example.com", "paypalpass")))
 
     heading("Error cases")
-    expect_error("Duplicate username", lambda: app.auth.register(
-        "jordan", "other@example.com", "secret123"))
+    expect_error("Duplicate username", lambda: app.auth.register("jordan", "other@example.com", "secret123"))
     expect_error("Bad login", lambda: app.auth.login("jordan", "wrongpass"))
     expect_error("Out of stock", lambda: customer.cart.add(tablet, 100))
     customer.cart.add(tablet, 1)
     expect_error("Declined payment", lambda: app.orders.checkout(
         customer, CreditCardPayment("4111111111110000", "12/30", "123")))
-    print(f"After decline: stock={tablet.stock_quantity}, "
-          f"cart lines={len(customer.cart)}")
-    expect_error("Customer doing admin work",
-                 lambda: app.catalog.remove_product(customer, tablet.product_id))
+    print(f"After decline: stock={tablet.stock_quantity}, cart lines={len(customer.cart)}")
+    expect_error("Customer doing admin work", lambda: app.catalog.remove_product(customer, tablet.product_id))
 
     heading("Admin updates the order status")
     admin = app.auth.login("admin", "admin123")
     app.orders.update_status(admin, order.order_id, "shipped")
-    print(f"Order {order.order_id} is now {order.status.value}.")
+    print(f"Order {order.order_id} is now {order.status}.")
 
     heading("Save, export and reload")
     app.save()
@@ -103,8 +97,7 @@ def main() -> None:
     returning = reloaded.auth.login("jordan", "secret123")
     print(f"Reloaded {len(reloaded.inventory.all_products())} products and "
           f"{len(reloaded.orders.orders_for(returning))} orders for jordan.")
-    print(f"Tablet stock after reload: "
-          f"{reloaded.inventory.get_product(tablet.product_id).stock_quantity}")
+    print(f"Tablet stock after reload: {reloaded.inventory.get_product(tablet.product_id).stock_quantity}")
 
 
 if __name__ == "__main__":

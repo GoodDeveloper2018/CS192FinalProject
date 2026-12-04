@@ -1,12 +1,9 @@
 """Shared base class and helpers for the models."""
-import re
-import uuid
+import random
 from abc import ABC, abstractmethod
 from typing import Any, Dict
 
 from eshop.exceptions import ValidationError
-
-EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 
 class Serializable(ABC):
@@ -27,6 +24,23 @@ def require_text(value: str, field: str) -> str:
     return text
 
 
+def is_email(text: str) -> bool:
+    """Check for the shape name@domain.ending with no spaces."""
+    parts = text.split("@")
+
+    if len(parts) != 2:
+        return False
+
+    for character in text:
+        if character.isspace():
+            return False
+
+    name, domain = parts
+
+    # The dot cannot be the first or last character of the domain.
+    return name != "" and "." in domain[1:-1]
+
+
 def require_price(value: float) -> float:
     """Round a price to cents, rejecting negative amounts."""
     if value < 0:
@@ -44,5 +58,5 @@ def require_count(value: int, minimum: int = 0) -> int:
 
 
 def generate_id(prefix: str) -> str:
-    """Make a short random ID such as P-1a2b3c4d."""
-    return f"{prefix}-{uuid.uuid4().hex[:8]}"
+    """Make a random ID such as P-48213077."""
+    return f"{prefix}-{random.randint(10000000, 99999999)}"

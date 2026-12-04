@@ -1,9 +1,8 @@
 """Checkout and order history."""
 from typing import List
 
-from eshop.exceptions import (NotFoundError, PaymentError,
-                              PermissionDeniedError, ValidationError)
-from eshop.models.order import Order, OrderItem, OrderStatus
+from eshop.exceptions import NotFoundError, PaymentError, PermissionDeniedError, ValidationError
+from eshop.models.order import ORDER_STATUSES, Order, OrderItem
 from eshop.models.payment import Payment
 from eshop.models.user import Customer, User
 from eshop.models.utils import generate_id
@@ -51,7 +50,7 @@ class OrderService:
             raise PaymentError(result.message)
 
         self._inventory.deduct_stock(quantities)
-        order.status = OrderStatus.PAID
+        order.status = "paid"
         order.transaction_id = result.transaction_id
 
         self.history.append(order)
@@ -71,14 +70,14 @@ class OrderService:
     def update_status(self, admin: User, order_id: str, status: str) -> Order:
         """Move an order to a new status."""
         require_admin(admin)
-        statuses = {s.value: s for s in OrderStatus}
+        new_status = status.lower()
 
-        if status.lower() not in statuses:
+        if new_status not in ORDER_STATUSES:
             raise ValidationError(f"Unknown status: '{status}'.")
 
         for order in self.history:
             if order.order_id == order_id:
-                order.status = statuses[status.lower()]
+                order.status = new_status
                 return order
 
         raise NotFoundError(f"No order with ID '{order_id}'.")

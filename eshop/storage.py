@@ -25,8 +25,7 @@ class Repository(ABC, Generic[T]):
 class JsonRepository(Repository[T]):
     """Keeps objects as a list in a single JSON file."""
 
-    def __init__(self, path: Path, from_dict: Callable[[Dict[str, Any]], T],
-                 unique_fields: Sequence[str]) -> None:
+    def __init__(self, path: Path, from_dict: Callable[[Dict[str, Any]], T], unique_fields: Sequence[str]) -> None:
         """Set the file, the object builder and the fields that must be unique."""
         self._path = path
         self._from_dict = from_dict
