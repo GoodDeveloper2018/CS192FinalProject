@@ -87,15 +87,8 @@ class CatalogService:
             allowed = self._by_type.get(product_type.lower(), set())
             matches = [pid for pid in matches if pid in allowed]
 
-        results = []
-
-        for product_id in matches:
-            product = self._inventory.get_product(product_id)
-
-            if name.lower() in product.name.lower():
-                results.append(product)
-
-        return results
+        products = map(self._inventory.get_product, matches)
+        return [p for p in products if name.lower() in p.name.lower()]
 
     def categories(self) -> List[str]:
         """Categories that currently contain products."""

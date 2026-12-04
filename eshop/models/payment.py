@@ -1,8 +1,9 @@
 """Payment methods (Strategy pattern). No real money moves."""
+import uuid
 from abc import ABC, abstractmethod
 
 from eshop.exceptions import PaymentError
-from eshop.models.utils import generate_id, is_email
+from eshop.models.utils import is_email
 
 
 class PaymentResult:
@@ -27,7 +28,7 @@ class Payment(ABC):
         if self.is_declined():
             return PaymentResult(False, f"The {self.METHOD_NAME} payment was declined.")
 
-        return PaymentResult(True, f"Charged ${amount:.2f}.", generate_id("TX"))
+        return PaymentResult(True, f"Charged ${amount:.2f}.", f"TX-{uuid.uuid4().hex[:10]}")
 
     @abstractmethod
     def validate(self) -> None:

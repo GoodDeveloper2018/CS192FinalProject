@@ -1,5 +1,5 @@
 """Shared base class and helpers for the models."""
-import random
+import uuid
 from abc import ABC, abstractmethod
 from typing import Any, Dict
 
@@ -58,5 +58,5 @@ def require_count(value: int, minimum: int = 0) -> int:
 
 
 def generate_id(prefix: str) -> str:
-    """Make a random ID such as P-48213077."""
-    return f"{prefix}-{random.randint(10000000, 99999999)}"
+    """Make a short random ID such as P-1a2b3c4d."""
+    return f"{prefix}-{uuid.uuid4().hex[:8]}"
