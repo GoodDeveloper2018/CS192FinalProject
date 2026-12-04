@@ -1,0 +1,19 @@
+[
+  {
+    "order_id": "O001",
+    "customer_id": "U002",
+    "customer_name": "alice",
+    "items": [
+      {
+        "product_id": "P014",
+        "name": "The Silent Harbor",
+        "unit_price": 12.99,
+        "quantity": 2
+      }
+    ],
+    "total_price": 25.98,
+    "payment_method": "PayPal",
+    "status": "paid",
+    "transaction_id": "TX-sample0001"
+  }
+]

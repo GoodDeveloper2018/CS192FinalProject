@@ -1,0 +1,178 @@
+[
+  {
+    "type": "electronics",
+    "product_id": "P001",
+    "name": "Laptop Pro 14",
+    "price": 1299.99,
+    "description": "14-inch productivity laptop",
+    "stock_quantity": 8,
+    "category": "computers",
+    "brand": "Northwind",
+    "warranty_years": 2
+  },
+  {
+    "type": "electronics",
+    "product_id": "P002",
+    "name": "Wireless Mouse",
+    "price": 25.99,
+    "description": "Quiet ergonomic mouse",
+    "stock_quantity": 40,
+    "category": "computers",
+    "brand": "Clickit",
+    "warranty_years": 1
+  },
+  {
+    "type": "electronics",
+    "product_id": "P003",
+    "name": "Mechanical Keyboard",
+    "price": 89.5,
+    "description": "Tactile backlit keyboard",
+    "stock_quantity": 15,
+    "category": "computers",
+    "brand": "Clickit",
+    "warranty_years": 2
+  },
+  {
+    "type": "electronics",
+    "product_id": "P004",
+    "name": "Smartphone X",
+    "price": 699.0,
+    "description": "6-inch OLED phone",
+    "stock_quantity": 12,
+    "category": "phones",
+    "brand": "Orbit",
+    "warranty_years": 1
+  },
+  {
+    "type": "electronics",
+    "product_id": "P005",
+    "name": "Noise Cancelling Headphones",
+    "price": 149.95,
+    "description": "Over-ear wireless headphones",
+    "stock_quantity": 20,
+    "category": "audio",
+    "brand": "Sonar",
+    "warranty_years": 2
+  },
+  {
+    "type": "electronics",
+    "product_id": "P006",
+    "name": "Bluetooth Speaker",
+    "price": 45.0,
+    "description": "Portable waterproof speaker",
+    "stock_quantity": 0,
+    "category": "audio",
+    "brand": "Sonar",
+    "warranty_years": 1
+  },
+  {
+    "type": "clothing",
+    "product_id": "P007",
+    "name": "Cotton T-Shirt",
+    "price": 14.99,
+    "description": "Plain crew-neck tee",
+    "stock_quantity": 50,
+    "category": "shirts",
+    "size": "M",
+    "material": "Cotton"
+  },
+  {
+    "type": "clothing",
+    "product_id": "P008",
+    "name": "Denim Jeans",
+    "price": 49.99,
+    "description": "Straight-fit jeans",
+    "stock_quantity": 30,
+    "category": "pants",
+    "size": "32",
+    "material": "Denim"
+  },
+  {
+    "type": "clothing",
+    "product_id": "P009",
+    "name": "Rain Jacket",
+    "price": 79.0,
+    "description": "Lightweight waterproof jacket",
+    "stock_quantity": 18,
+    "category": "outerwear",
+    "size": "L",
+    "material": "Nylon"
+  },
+  {
+    "type": "clothing",
+    "product_id": "P010",
+    "name": "Hooded Sweatshirt",
+    "price": 39.5,
+    "description": "Fleece-lined hoodie",
+    "stock_quantity": 25,
+    "category": "outerwear",
+    "size": "M",
+    "material": "Fleece"
+  },
+  {
+    "type": "clothing",
+    "product_id": "P011",
+    "name": "Running Socks",
+    "price": 9.99,
+    "description": "Pack of three pairs",
+    "stock_quantity": 100,
+    "category": "accessories",
+    "size": "One Size",
+    "material": "Polyester"
+  },
+  {
+    "type": "book",
+    "product_id": "P012",
+    "name": "Learning Python",
+    "price": 42.0,
+    "description": "Introduction to programming in Python",
+    "stock_quantity": 10,
+    "category": "programming",
+    "author": "M. Rivera",
+    "isbn": "978-0000000012"
+  },
+  {
+    "type": "book",
+    "product_id": "P013",
+    "name": "Design Patterns Explained",
+    "price": 54.99,
+    "description": "Practical guide to patterns",
+    "stock_quantity": 7,
+    "category": "programming",
+    "author": "S. Okafor",
+    "isbn": "978-0000000013"
+  },
+  {
+    "type": "book",
+    "product_id": "P014",
+    "name": "The Silent Harbor",
+    "price": 12.99,
+    "description": "A coastal mystery novel",
+    "stock_quantity": 22,
+    "category": "fiction",
+    "author": "L. Marsh",
+    "isbn": "978-0000000014"
+  },
+  {
+    "type": "book",
+    "product_id": "P015",
+    "name": "Stars Beyond",
+    "price": 18.5,
+    "description": "Science fiction adventure",
+    "stock_quantity": 16,
+    "category": "fiction",
+    "author": "D. Chen",
+    "isbn": "978-0000000015"
+  },
+  {
+    "type": "book",
+    "product_id": "P016",
+    "name": "Weeknight Cooking",
+    "price": 27.0,
+    "description": "Quick dinner recipes",
+    "stock_quantity": 9,
+    "category": "cooking",
+    "author": "A. Bianchi",
+    "isbn": "978-0000000016"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "role": "admin",
+    "user_id": "U001",
+    "username": "admin",
+    "email": "admin@example.com",
+    "salt": "141329cbe5efec8d462f161d130f3591",
+    "password_hash": "aa5f68ce6b4493c70bdb9c886de7509d15c23d9f4b695f5c29f7977dcee50593"
+  },
+  {
+    "role": "customer",
+    "user_id": "U002",
+    "username": "alice",
+    "email": "alice@example.com",
+    "salt": "c21a9722cc2359be72d8caac54080485",
+    "password_hash": "6e726aa10f183ebbb94862debab24ee68da6bd07846ce2efb931e37c2a07ac4a"
+  }
+]
